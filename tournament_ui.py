@@ -707,7 +707,7 @@ class MasterWindow(tk.Toplevel):
         phase = {"groups": "Phase: Gruppenphase", "ko": "Phase: KO-Runde", "done": "Turnier beendet"}[snap["stage"]]
         self.phase_var.set(phase)
         champ = snap["champion"]
-        self.champion_var.set(f"🏆 Turniersieger: {champ}" if champ else "")
+        self.champion_var.set(f"★ Turniersieger: {champ}" if champ else "")
         self._after = self.after(1000, self._tick)
 
     def _update_stations(self, snap):
@@ -1217,7 +1217,7 @@ class StationPanel(tk.Toplevel):
         self._focus_row()
 
         if state.get("champion"):
-            self.status_var.set(f"🏆 Turnier beendet - Sieger: {state['champion']}")
+            self.status_var.set(f"★ Turnier beendet - Sieger: {state['champion']}")
 
     def _focus_row(self):
         """Fokus in die Liste, damit sofort per Pfeiltasten gewählt werden kann."""

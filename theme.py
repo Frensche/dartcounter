@@ -1,6 +1,7 @@
 """Gemeinsames Aussehen (Farben, moderne Buttons) und Logo-Handling."""
 
 import os
+import time
 import tkinter as tk
 from tkinter import ttk
 
@@ -287,3 +288,83 @@ class ChoiceBar(tk.Frame):
                 lbl.configure(bg=RED, fg="white")
             else:
                 lbl.configure(bg="#dfe2e6", fg=INK)
+
+
+# --------------------------------------------------------------------------
+# Moderne Menüleiste (ersetzt die graue Standard-Menüleiste von Tk)
+# --------------------------------------------------------------------------
+
+class MenuBar(tk.Frame):
+    """Dunkle Leiste mit Aufklappmenüs, roter Akzentlinie und Uhr.
+
+    structure: [(Menüname, [(Beschriftung, Tastenkürzel, Funktion[, nur_leiste]) | None])]
+    Tastatur: Alt + Anfangsbuchstabe öffnet ein Menü, ↑ ↓ wählen, Enter ausführen, Esc schließen.
+    """
+
+    BAR_BG = "#1d1d20"
+    HOVER_BG = "#3a3d44"
+
+    def __init__(self, master, structure, font=None, menu_font=None):
+        super().__init__(master, bg=self.BAR_BG)
+        row = tk.Frame(self, bg=self.BAR_BG)
+        row.pack(fill="x")
+        tk.Frame(self, bg=RED, height=3).pack(fill="x")          # rote Akzentlinie (Vereinsfarbe)
+        self.items = []
+        self._open = None
+        for name, entries in structure:
+            menu = tk.Menu(self, tearoff=0, font=menu_font, bg=CARD, fg=INK, activebackground=RED,
+                           activeforeground="white", disabledforeground="#9a9da3", bd=1, relief="solid",
+                           activeborderwidth=0)
+            for entry in entries:
+                if entry is None:
+                    menu.add_separator()
+                    continue
+                label, keys, cmd = entry[:3]
+                menu.add_command(label=f"  {label}      ", accelerator=f"{keys}  " if keys else "", command=cmd)
+            lbl = tk.Label(row, text=f"{name}  ▾", font=font, bg=self.BAR_BG, fg="white", padx=18, pady=9,
+                           cursor="hand2")
+            lbl.pack(side="left")
+            idx = len(self.items)
+            lbl.bind("<Button-1>", lambda e, i=idx: self.open(i))
+            lbl.bind("<Enter>", lambda e, i=idx: self._hover(i, True))
+            lbl.bind("<Leave>", lambda e, i=idx: self._hover(i, False))
+            menu.bind("<Unmap>", lambda e, i=idx: self._closed(i))
+            self.items.append((name, lbl, menu))
+        self.clock = tk.Label(row, font=font, bg=self.BAR_BG, fg="#c9ccd1", padx=18)
+        self.clock.pack(side="right")
+        self._tick()
+
+    def _tick(self):
+        self.clock.configure(text=time.strftime("%H:%M"))
+        self.after(15000, self._tick)
+
+    def _hover(self, idx, inside):
+        if idx != self._open:
+            self.items[idx][1].configure(bg=self.HOVER_BG if inside else self.BAR_BG)
+
+    def _closed(self, idx):
+        if self._open == idx:
+            self._open = None
+        self.items[idx][1].configure(bg=self.BAR_BG)
+
+    def open(self, idx):
+        """Menü aufklappen (per Klick oder Alt + Buchstabe)."""
+        name, lbl, menu = self.items[idx]
+        self._open = idx
+        lbl.configure(bg=RED)
+        x = (lbl.winfo_rootx() or 0)
+        y = (lbl.winfo_rooty() or 0) + (lbl.winfo_height() or 0)
+        try:
+            menu.tk_popup(x, y)
+        finally:
+            try:
+                menu.grab_release()
+            except tk.TclError:
+                pass
+
+    def open_by_letter(self, letter):
+        for i, (name, _, _) in enumerate(self.items):
+            if name.lower().startswith(letter.lower()):
+                self.open(i)
+                return True
+        return False

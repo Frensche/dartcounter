@@ -15,8 +15,8 @@ import theme
 
 ITERATIONS = 200_000
 # Standard-Passwort-Hash (das Klartext-Passwort steht bewusst nicht im Code)
-DEFAULT_SALT = "5d1c7ab94e0f3a28c6b1d97e42f08a35"
-DEFAULT_HASH = "b76a4b481e35cacf1a5d3e4265d7b888afd3133aec4eef11a353db164f293bba"
+DEFAULT_SALT = "31a9436675cbd6a6c9cd7a532e9b9180"
+DEFAULT_HASH = "2ab1df8c4b8cf9834b80f0388277f29fca914c18acda9f7715b1c0c8745eac89"
 MIN_LENGTH = 4
 
 

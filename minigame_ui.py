@@ -537,7 +537,7 @@ class MiniResultDialog(tk.Toplevel):
         ranking = game.ranking()
         winners = [r["name"] for r in ranking if r["rank"] == 1]
         ttk.Label(frm, text=f"{game.title}: Endstand", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(frm, text=("🏆  " + (" & ".join(winners) + " gewinnen!" if len(winners) > 1 else winners[0] + " gewinnt!")),
+        ttk.Label(frm, text=("★  " + (" & ".join(winners) + " gewinnen!" if len(winners) > 1 else winners[0] + " gewinnt!")),
                   font=("", 14, "bold"), foreground=theme.RED).pack(anchor="w", pady=(2, 10))
         tree = ttk.Treeview(frm, columns=("rank", "name", "text"), show="headings", selectmode="none",
                             height=len(ranking), style="Stats.Treeview")

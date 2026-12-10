@@ -340,7 +340,7 @@ class StartOrderDialog(tk.Toplevel):
 
         self.coin = tk.Canvas(frm, width=170, height=170, bg=theme.BG, highlightthickness=0)
         self.coin.grid(row=1, column=0, rowspan=3, padx=(0, 20), pady=(10, 0))
-        self._draw_coin("🪙", 1.0)
+        self._draw_coin("?", 1.0)
 
         ttk.Label(frm, text="1. Münze werfen", font=F(15, "bold")).grid(row=1, column=1, sticky="sw", pady=(10, 0))
         self.coin_btn = ttk.Button(frm, text="Münze werfen  [M]", style="Big.TButton", command=self.toss)
@@ -588,7 +588,7 @@ class StatsDialog(tk.Toplevel):
 
         frm = ttk.Frame(self, padding=20)
         frm.pack()
-        ttk.Label(frm, text=f"🏆  {winner.name} gewinnt!", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(frm, text=f"★  {winner.name} gewinnt!", style="Title.TLabel").pack(anchor="w")
         score = "  :  ".join(str(p.legs_won) for p in players)
         ttk.Label(frm, text=f"Endstand (Legs):  {score}", font=("", 12), style="Muted.TLabel").pack(
             anchor="w", pady=(2, 10))
@@ -599,7 +599,7 @@ class StatsDialog(tk.Toplevel):
         tree.heading("stat", text="")
         tree.column("stat", width=210, anchor="w")
         for i, p in enumerate(players):
-            tree.heading(f"p{i}", text=("🏆 " if p is winner else "") + p.name)
+            tree.heading(f"p{i}", text=("★ " if p is winner else "") + p.name)
             tree.column(f"p{i}", width=150, anchor="center")
         stats = [p.stats() for p in players]
         for label, fmt in STAT_ROWS:

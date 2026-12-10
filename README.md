@@ -131,7 +131,7 @@ bzw. roten Eingabefeld-Rand angezeigt.
 | `Strg+Q` / `Strg+Umschalt+K` | Beenden / Kiosk-Modus ein-aus (Passwort) |
 | `Strg+Umschalt+N` / `O` / `L` | Turnier neu / fortsetzen / Turnierleiter-Fenster |
 | `Strg+Umschalt+S` / `P` | Als Station verbinden / Station-Fenster |
-| `Alt+S`, `Alt+T`, `Alt+E`, `Alt+H` | Menüleiste öffnen (dann Pfeiltasten, `Enter`) |
+| `Alt+S`, `Alt+M`, `Alt+T`, `Alt+E`, `Alt+H` | Menü der Leiste oben öffnen (Spiel, Minispiele, Turnier, Einstellungen, Hilfe; dann Pfeiltasten, `Enter`) |
 | `Tab` / `Umschalt+Tab` | Nächstes / vorheriges Feld oder Button |
 | `Enter` / `Esc` | In jedem Fenster: bestätigen / abbrechen (auf einem Button: diesen auslösen) |
 | `↑ ↓ ← →` | Auswahlpunkte wechseln, Listeneinträge wählen, Zahlenfelder ändern |
@@ -141,7 +141,7 @@ bzw. roten Eingabefeld-Rand angezeigt.
 | Neues Turnier (Spielerliste) | `Tab` springt aus dem Textfeld weiter, `Strg+Enter` startet das Turnier |
 
 Hinweis: `F10`-`F12` sind als Score-Tasten belegt, deshalb gibt es kein `F10`-Menü; die
-Menüleiste erreichst du über `Alt+Buchstabe` oder bequemer über `Esc`.
+Menüleiste oben erreichst du über `Alt+Buchstabe` oder bequemer über `Esc`.
 
 ## Turniermodus (mehrere Rechner im Netzwerk)
 

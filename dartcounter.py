@@ -36,7 +36,7 @@ from engine import (IMPOSSIBLE_TURN_SCORES, MAX_TURN_SCORE, Player, chip_kind, f
 from game_dialogs import (DartsDialog, MainMenuDialog, NewGameDialog, SettingsDialog, StartOrderDialog,
                           StatsDialog)
 from minigame_ui import MiniGameFrame, MiniGameSetupDialog
-from minigames import create_game
+from minigames import GAMES, create_game
 from tournament import (DEFAULT_PORT, TOURNAMENT_PATH, Tournament, TournamentClient, TournamentError,
                         TournamentServer, start_scores)
 
@@ -140,7 +140,6 @@ class DartCounterApp:
         return [
             ("Spiel", [
                 ("Neues Spiel...", "Strg+N", self.new_game),
-                ("Minispiele (Random Checkout, 121, Cricket ...)...", "Strg+G", self.open_minigames),
                 ("Wer beginnt? (Münzwurf / Ausbullen)...", "Strg+W", self.change_starter),
                 ("Leg neu starten", "Strg+R", self.restart_leg),
                 ("Letzte Eingabe rückgängig (Undo)", "Strg+Z", self.undo),
@@ -148,6 +147,10 @@ class DartCounterApp:
                 ("Kiosk-Modus (Vollbild) ein/aus  [Passwort]", "Strg+Umschalt+K", self.toggle_kiosk),
                 ("Beenden  [Passwort im Kiosk-Modus]", "Strg+Q", self.request_quit),
             ]),
+            ("Minispiele", [
+                ("Minispiel wählen...", "Strg+G", self.open_minigames),
+                None,
+            ] + [(g.title, "", (lambda k=g.key: self.open_minigames(preselect=k)), True) for g in GAMES]),
             ("Turnier", [
                 ("Neues Turnier erstellen  [Passwort]...", "Strg+Umschalt+N", self.new_tournament),
                 ("Gespeichertes Turnier fortsetzen  [Passwort]", "Strg+Umschalt+O", self.resume_tournament),
@@ -166,25 +169,23 @@ class DartCounterApp:
         ]
 
     def _build_menu(self):
-        menubar = tk.Menu(self.root)
-        for name, entries in self._menu_structure():
-            menu = tk.Menu(menubar, tearoff=0)
-            for entry in entries:
-                if entry is None:
-                    menu.add_separator()
-                else:
-                    label, keys, cmd = entry
-                    menu.add_command(label=label, accelerator=keys, command=cmd)
-            menubar.add_cascade(label=name, menu=menu, underline=0)   # Alt+S, Alt+T, Alt+E, Alt+H
-        self.root.config(menu=menubar)
+        """Moderne Menüleiste oben (eigene Leiste statt der grauen Tk-Standardleiste)."""
+        self.menubar = theme.MenuBar(self.root, self._menu_structure(),
+                                     font=theme.scaled_font(self.root, 13, "bold"),
+                                     menu_font=theme.scaled_font(self.root, 13))
+        self.menubar.pack(side="top", fill="x")
+        for name, _ in self._menu_structure():               # Alt + Anfangsbuchstabe öffnet das Menü
+            letter = name[0].lower()
+            for seq in (f"<Alt-{letter}>", f"<Alt-{letter.upper()}>"):
+                self.root.bind(seq, lambda e, l=letter: (self.menubar.open_by_letter(l), "break")[1])
 
     def open_main_menu(self):
         """Hauptmenü zum Durchblättern mit Pfeiltasten (für die Bedienung ohne Maus)."""
         if self.mini:
             self.mini.open_menu()
             return
-        items = [(group, label, keys, cmd) for group, entries in self._menu_structure()
-                 for entry in entries if entry for (label, keys, cmd) in [entry]]
+        items = [(group, entry[0], entry[1], entry[2]) for group, entries in self._menu_structure()
+                 for entry in entries if entry and not (len(entry) > 3 and entry[3])]   # ohne Einträge "nur Leiste"
         MainMenuDialog(self.root, items)
 
     def show_help(self):
@@ -201,7 +202,7 @@ class DartCounterApp:
             "Strg+Q: Beenden   Strg+Umschalt+K: Kiosk ein/aus\n"
             "Strg+Umschalt+N / O / L: Turnier neu / fortsetzen / Leiter-Fenster\n"
             "Strg+Umschalt+S / P: Station verbinden / Station-Fenster\n"
-            "Alt+S, Alt+T, Alt+E, Alt+H: Menüleiste öffnen\n"
+            "Alt+S, Alt+M, Alt+T, Alt+E, Alt+H: Menü der Leiste oben öffnen\n"
             "In Fenstern: Tab / Pfeiltasten wechseln, Enter bestätigt, Esc bricht ab\n\n"
             "Zum Testen im Fenster starten: python3 dartcounter.py --windowed",
         )
@@ -693,7 +694,7 @@ class DartCounterApp:
         else:
             messagebox.showinfo(
                 "Leg gewonnen",
-                f"🎯 {player.name} gewinnt das Leg!\nStand: " +
+                f"{player.name} gewinnt das Leg!\nStand: " +
                 ", ".join(f"{p.name} {p.legs_won}" for p in self.players)
             )
             # nächstes Leg: Startspieler rotiert
@@ -797,7 +798,7 @@ class DartCounterApp:
 
     # ---------------- Minispiele ----------------
 
-    def open_minigames(self):
+    def open_minigames(self, preselect=None):
         """Auswahl und Start eines Minispiels (Random Checkout, 121, Cricket, ...)."""
         if self.tourn:
             messagebox.showinfo("Turnier-Match läuft", "Während eines Turnier-Matches sind keine Minispiele möglich.")
@@ -805,6 +806,8 @@ class DartCounterApp:
         if self.mini and not self.mini.game.finished and not messagebox.askyesno(
                 "Minispiel", "Das laufende Minispiel wird beendet.\n\nEin anderes Minispiel wählen?"):
             return
+        if preselect:
+            self.cfg["last_minigame"] = preselect
         dlg = MiniGameSetupDialog(self.root, self.cfg)
         self.root.wait_window(dlg)
         if not dlg.result:

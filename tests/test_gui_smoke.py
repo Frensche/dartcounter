@@ -220,6 +220,31 @@ def test_minigames_integration():
         app.leave_minigame()
 
 
+def test_menubar_and_password():
+    assert lock.verify_password({}, "tsvdart") and not lock.verify_password({}, "TSV-Dart-2026")
+    app = make_app()
+    names = [n for n, _, _ in app.menubar.items]
+    assert names == ["Spiel", "Minispiele", "Turnier", "Einstellungen", "Hilfe"], names
+    assert app.menubar.open_by_letter("m") and app.menubar._open == 1
+    assert "tk_popup" in ORDER[id(app.menubar.items[1][2])]
+    app.menubar._closed(1)
+    assert app.menubar._open is None
+    # Esc-Menü: ohne die einzelnen Minispiel-Einträge der Leiste
+    seen = {}
+
+    class Capture(Fixed):
+        def __init__(self, master, items):
+            seen["items"] = items
+    dc.MainMenuDialog = Capture
+    app.open_main_menu()
+    labels = [i[1] for i in seen["items"]]
+    assert "Minispiel wählen..." in labels and "Cricket" not in labels
+    # Minispiel direkt aus der Leiste: Auswahl ist vorbelegt
+    dc.MiniGameSetupDialog = fixed(None)
+    app.open_minigames(preselect="cricket")
+    assert app.cfg["last_minigame"] == "cricket"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
