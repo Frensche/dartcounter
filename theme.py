@@ -14,6 +14,12 @@ MUTED = "#6b6f76"
 LINE = "#c9ccd1"
 GREEN = "#1b6b1b"
 FOCUS = "#ffc928"   # sichtbarer Tastaturfokus
+BAR_BG = "#1d1d20"  # dunkle Leisten (Menüleiste, Kopfband der Dialoge)
+MENU_BG = "#26282c"  # Aufklappmenüs
+MENU_FG = "#f2f2f2"
+
+# Dialoge ohne System-Titelleiste anzeigen (Einstellung "Dialoge ohne Fensterrahmen")
+FRAMELESS = False
 CHIP_COLORS = {"triple": RED, "double": GREEN, "single": "#34373d"}   # Finish-Wege: Triple / Double / Single
 
 ASSET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -47,6 +53,11 @@ def place_dialog(win):
     Muss aufgerufen werden, NACHDEM alle Widgets gebaut sind und BEVOR das Fenster angezeigt wird -
     sonst bleibt es auf manchen Fenstermanagern (z. B. labwc) auf der leeren Anfangsgröße stehen.
     """
+    if FRAMELESS:
+        try:
+            win.overrideredirect(True)
+        except tk.TclError:
+            pass
     win.update_idletasks()
     sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
     w = min(win.winfo_reqwidth(), sw - 40)
@@ -70,6 +81,11 @@ def modal(win):
         win.grab_set()
     except tk.TclError:
         pass
+    if FRAMELESS:
+        try:
+            win.focus_force()       # ohne Fensterrahmen holt sich der Dialog den Tastaturfokus selbst
+        except tk.TclError:
+            pass
     win.focus_set()
 
 
@@ -312,15 +328,13 @@ class MenuBar(tk.Frame):
         self.items = []
         self._open = None
         for name, entries in structure:
-            menu = tk.Menu(self, tearoff=0, font=menu_font, bg=CARD, fg=INK, activebackground=RED,
-                           activeforeground="white", disabledforeground="#9a9da3", bd=1, relief="solid",
-                           activeborderwidth=0)
+            menu = styled_menu(self, menu_font)
             for entry in entries:
                 if entry is None:
                     menu.add_separator()
                     continue
                 label, keys, cmd = entry[:3]
-                menu.add_command(label=f"  {label}      ", accelerator=f"{keys}  " if keys else "", command=cmd)
+                menu.add_command(label=f"   {label}         ", accelerator=f"{keys}   " if keys else "", command=cmd)
             lbl = tk.Label(row, text=f"{name}  ▾", font=font, bg=self.BAR_BG, fg="white", padx=18, pady=9,
                            cursor="hand2")
             lbl.pack(side="left")
@@ -368,3 +382,64 @@ class MenuBar(tk.Frame):
                 self.open(i)
                 return True
         return False
+
+
+def styled_menu(parent, font=None):
+    """Dunkles Aufklappmenü passend zur Menüleiste; Auswahl in Vereinsrot."""
+    return tk.Menu(parent, tearoff=0, font=font, bg=MENU_BG, fg=MENU_FG, activebackground=RED,
+                   activeforeground="white", disabledforeground="#777b82", bd=0, relief="flat",
+                   activeborderwidth=0, selectcolor=MENU_FG)
+
+
+def small_logo():
+    """Logo in halber Größe für Kopfbänder (aus logo_small.png)."""
+    key = "logo_small.png@half"
+    if key not in _images:
+        img = load_image("logo_small.png")
+        try:
+            _images[key] = img.subsample(2) if img else None
+        except (tk.TclError, AttributeError):
+            _images[key] = None
+    return _images[key]
+
+
+def dialog_header(win, title, subtitle=None):
+    """Dunkles Kopfband oben in einem Dialog: Logo, Titel, rote Akzentlinie (und bei rahmenlosen Dialogen ein ✕)."""
+    band = tk.Frame(win, bg=BAR_BG)
+    band.pack(side="top", fill="x")
+    row = tk.Frame(band, bg=BAR_BG, padx=18, pady=10)
+    row.pack(fill="x")
+    logo = small_logo()
+    if logo:
+        tk.Label(row, image=logo, bg=BAR_BG).pack(side="left", padx=(0, 12))
+    texts = tk.Frame(row, bg=BAR_BG)
+    texts.pack(side="left")
+    tk.Label(texts, text=title, font=scaled_font(win, 20, "bold"), bg=BAR_BG, fg="white").pack(anchor="w")
+    if subtitle:
+        tk.Label(texts, text=subtitle, font=scaled_font(win, 11), bg=BAR_BG, fg="#c9ccd1").pack(anchor="w")
+    if FRAMELESS:
+        close = tk.Label(row, text="✕", font=scaled_font(win, 16, "bold"), bg=BAR_BG, fg="#c9ccd1", padx=12,
+                         cursor="hand2")
+        close.pack(side="right")
+        close.bind("<Button-1>", lambda e: win.event_generate("<Escape>"))   # wie Esc: abbrechen / schließen
+        close.bind("<Enter>", lambda e: close.configure(bg=RED, fg="white"))
+        close.bind("<Leave>", lambda e: close.configure(bg=BAR_BG, fg="#c9ccd1"))
+        _make_draggable(win, row)
+    tk.Frame(band, bg=RED, height=3).pack(fill="x")
+    return band
+
+
+def _make_draggable(win, handle):
+    """Rahmenlose Dialoge am Kopfband verschieben."""
+    state = {}
+
+    def start(e):
+        state["x"], state["y"] = e.x_root - win.winfo_x(), e.y_root - win.winfo_y()
+
+    def move(e):
+        if state:
+            win.geometry(f"+{e.x_root - state['x']}+{e.y_root - state['y']}")
+
+    for w in (handle,) + tuple(handle.winfo_children()):
+        w.bind("<ButtonPress-1>", start, add="+")
+        w.bind("<B1-Motion>", move, add="+")

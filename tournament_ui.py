@@ -77,6 +77,7 @@ class NewTournamentDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Neues Turnier", "Spieler, Modus und Regeln festlegen")
         outer = ttk.Frame(self, padding=18)
         outer.pack()
         left = ttk.Frame(outer)
@@ -278,9 +279,9 @@ class HandicapDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Handicaps festlegen")
         frm = ttk.Frame(self, padding=18)
         frm.pack(fill="both", expand=True)
-        ttk.Label(frm, text="Handicaps festlegen", style="Title.TLabel").pack(anchor="w")
         ttk.Label(frm, text=self.HELP, style="Muted.TLabel", wraplength=520, justify="left").pack(
             anchor="w", pady=(4, 10))
 
@@ -388,8 +389,9 @@ class ResultDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Ergebnis eintragen")
         frm = ttk.Frame(self, padding=18)
-        frm.grid()
+        frm.pack()
         ttk.Label(frm, text=match["label"], font=("", 12, "bold")).grid(
             row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
         ttk.Label(frm, text="Sieger", style="Muted.TLabel").grid(row=1, column=0)
@@ -951,8 +953,9 @@ class ConnectDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Als Station verbinden", "Der Turnierleiter wird automatisch gesucht")
         frm = ttk.Frame(self, padding=18)
-        frm.grid()
+        frm.pack()
         pad = {"padx": 8, "pady": 6}
 
         search = ttk.LabelFrame(frm, text="Turnier im Netzwerk", padding=10)

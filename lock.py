@@ -47,12 +47,9 @@ class PasswordDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Geschützter Bereich", "Passwort erforderlich")
         frm = ttk.Frame(self, padding=20)
         frm.pack()
-        logo = theme.load_image("logo_small.png")
-        if logo:
-            ttk.Label(frm, image=logo).grid(row=0, column=0, rowspan=3, padx=(0, 16))
-        ttk.Label(frm, text="Geschützter Bereich", font=("", 13, "bold")).grid(row=0, column=1, sticky="w")
         ttk.Label(frm, text=reason, style="Muted.TLabel", wraplength=280).grid(row=1, column=1, sticky="w", pady=(2, 8))
         self.var = tk.StringVar()
         self.entry = ttk.Entry(frm, textvariable=self.var, show="•", width=26)
@@ -94,6 +91,7 @@ class ChangePasswordDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Passwort ändern")
         frm = ttk.Frame(self, padding=20)
         frm.pack()
         self.vars = []

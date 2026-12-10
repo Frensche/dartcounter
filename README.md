@@ -58,6 +58,10 @@ Programm nicht sperren - dafür müsste der Desktop selbst als Kiosk konfigurier
   Münze, ein zweites `Enter` startet.
 - **Layout:** Die Oberfläche nutzt den ganzen Bildschirm; Schriften und Felder wachsen mit der
   Fenstergröße.
+- **Modernes Aussehen:** dunkle Menüleiste mit Uhr und dunklen Aufklappmenüs, alle Dialoge mit
+  dunklem Kopfband (Logo, Titel, rote Linie). Die Titelleiste über den Dialogen zeichnet das
+  Betriebssystem; unter *Einstellungen → Dialoge ohne Fensterrahmen* lässt sie sich zum
+  Ausprobieren ausblenden (Schließen dann mit `Esc` oder dem ✕ im Kopfband).
 - **Wer beginnt?** Vor jedem Spiel (auch bei Turnier-Matches) erscheint ein Dialog: eine
   virtuelle **Münze** kann geworfen werden (mit Animation, beliebig oft wiederholbar), oder
   die Spieler **bullen aus** und der Gewinner wird von Hand ausgewählt. Wer beginnt, lässt

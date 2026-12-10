@@ -220,6 +220,26 @@ def test_minigames_integration():
         app.leave_minigame()
 
 
+def test_frameless_dialogs():
+    theme.FRAMELESS = True
+    try:
+        d = gd.NewGameDialog(W.root, {"last_names": ["A", "B"]})
+        calls = ORDER[id(d)]
+        ovr = calls.index("overrideredirect")
+        geo = next(i for i, c in enumerate(calls) if c.startswith("geometry:"))
+        assert ovr < geo < calls.index("wait_visibility") and "focus_force" in calls, calls
+    finally:
+        theme.FRAMELESS = False
+    d = gd.NewGameDialog(W.root, {"last_names": ["A", "B"]})
+    assert "overrideredirect" not in ORDER[id(d)]
+    app = make_app()
+    before = app.cfg.get("frameless_dialogs", False)
+    app.toggle_frameless()
+    assert theme.FRAMELESS is (not before) and app.cfg["frameless_dialogs"] is theme.FRAMELESS
+    app.toggle_frameless()
+    assert theme.FRAMELESS is before
+
+
 def test_menubar_and_password():
     assert lock.verify_password({}, "tsvdart") and not lock.verify_password({}, "TSV-Dart-2026")
     app = make_app()

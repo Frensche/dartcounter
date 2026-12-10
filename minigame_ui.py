@@ -40,9 +40,9 @@ class MiniGameSetupDialog(tk.Toplevel):
         theme.set_window_icon(self)
         self.cfg = cfg
 
+        theme.dialog_header(self, "Minispiele", "Spiel, Spieler und Optionen wählen")
         outer = ttk.Frame(self, padding=18)
         outer.pack()
-        ttk.Label(outer, text="Minispiele", style="Title.TLabel").grid(row=0, column=0, columnspan=2, sticky="w")
         ttk.Label(outer, text="↑ ↓ Spiel wählen  ·  Tab: weiter  ·  Enter: starten  ·  Esc: abbrechen",
                   style="Muted.TLabel").grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 10))
 
@@ -532,11 +532,11 @@ class MiniResultDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, game.title, "Endstand")
         frm = ttk.Frame(self, padding=22)
         frm.pack()
         ranking = game.ranking()
         winners = [r["name"] for r in ranking if r["rank"] == 1]
-        ttk.Label(frm, text=f"{game.title}: Endstand", style="Title.TLabel").pack(anchor="w")
         ttk.Label(frm, text=("★  " + (" & ".join(winners) + " gewinnen!" if len(winners) > 1 else winners[0] + " gewinnt!")),
                   font=("", 14, "bold"), foreground=theme.RED).pack(anchor="w", pady=(2, 10))
         tree = ttk.Treeview(frm, columns=("rank", "name", "text"), show="headings", selectmode="none",

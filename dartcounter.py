@@ -65,6 +65,7 @@ class DartCounterApp:
             theme.fit_window(self.root, 1280, 800, (900, 600))
 
         self.cfg = load_config()
+        theme.FRAMELESS = bool(self.cfg.get("frameless_dialogs", False))
 
         self.players = []
         self.start_score = self.cfg.get("start_score", 501)
@@ -162,6 +163,8 @@ class DartCounterApp:
             ("Einstellungen", [
                 ("Schnell-Scores F1-F8 bearbeiten...", "", self.open_settings),
                 ("Turnierleiter-Passwort ändern...", "", self.change_password),
+                None,
+                ("Dialoge ohne Fensterrahmen ein/aus (Test)", "", self.toggle_frameless),
             ]),
             ("Hilfe", [
                 ("Tastenkürzel", "", self.show_help),
@@ -230,6 +233,18 @@ class DartCounterApp:
                 "Beenden", "Es läuft noch ein Turnier bzw. Turnier-Match.\n\nProgramm trotzdem beenden?"):
             return
         self.root.quit()
+
+    def toggle_frameless(self):
+        """Dialoge ohne System-Titelleiste anzeigen (nur das dunkle Kopfband mit ✕)."""
+        theme.FRAMELESS = not theme.FRAMELESS
+        self.cfg["frameless_dialogs"] = theme.FRAMELESS
+        config.save_config(self.cfg)
+        if theme.FRAMELESS:
+            messagebox.showinfo("Fensterrahmen", "Dialoge erscheinen jetzt ohne die Titelleiste des Systems.\n\n"
+                                "Schließen mit Esc oder dem ✕ im Kopfband, verschieben am Kopfband.\n"
+                                "Falls die Tastatur in einem Dialog nicht reagiert, hier wieder ausschalten.")
+        else:
+            messagebox.showinfo("Fensterrahmen", "Dialoge erscheinen wieder mit der normalen Titelleiste.")
 
     def change_password(self):
         lock.ChangePasswordDialog(self.root, self.cfg, config.save_config)

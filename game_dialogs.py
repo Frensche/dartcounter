@@ -51,10 +51,9 @@ class NewGameDialog(tk.Toplevel):
         count = cfg.get("last_players") or len(names) or 2
         count = max(1, min(MAX_PLAYERS, int(count)))
 
-        frm = ttk.Frame(self, padding=28)
-        frm.grid(sticky="nsew")
-        ttk.Label(frm, text="Neues Spiel", font=F(28, "bold")).grid(row=0, column=0, columnspan=3, sticky="w",
-                                                                   pady=(0, 14))
+        theme.dialog_header(self, "Neues Spiel", "Spieler, Startpunkte und Legs wählen  ·  Enter startet")
+        frm = ttk.Frame(self, padding=(28, 18, 28, 24))
+        frm.pack(fill="both", expand=True)
         pad = {"padx": (0, 18), "pady": 8}
 
         # ---- Spielerzahl
@@ -257,8 +256,9 @@ class SettingsDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Einstellungen", "Schnell-Scores F1 bis F8")
         frm = ttk.Frame(self, padding=18)
-        frm.grid(sticky="nsew")
+        frm.pack(fill="both", expand=True)
         ttk.Label(frm, text="Schnell-Scores für F1 bis F8 (Punkte einer Aufnahme, 0-180):",
                   font=("", 11, "bold")).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 10))
 
@@ -334,9 +334,9 @@ class StartOrderDialog(tk.Toplevel):
         style.configure("Start.Accent.TButton", font=F(17, "bold"), padding=(30, 14))
         style.configure("Big.TButton", font=F(13, "bold"), padding=(20, 12))
 
+        theme.dialog_header(self, "Wer beginnt?", "Münze werfen oder ausbullen")
         frm = ttk.Frame(self, padding=26)
         frm.pack()
-        ttk.Label(frm, text="Wer beginnt?", font=F(28, "bold")).grid(row=0, column=0, columnspan=2, sticky="w")
 
         self.coin = tk.Canvas(frm, width=170, height=170, bg=theme.BG, highlightthickness=0)
         self.coin.grid(row=1, column=0, rowspan=3, padx=(0, 20), pady=(10, 0))
@@ -470,9 +470,9 @@ class MainMenuDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Menü")
         frm = ttk.Frame(self, padding=16)
         frm.pack()
-        ttk.Label(frm, text="Menü", style="Title.TLabel").pack(anchor="w")
         ttk.Label(frm, text="↑ ↓ wählen  ·  Enter ausführen  ·  1-9 direkt  ·  Esc schließen",
                   style="Muted.TLabel").pack(anchor="w", pady=(0, 8))
         self.tree = ttk.Treeview(frm, columns=("group", "label", "keys"), show="headings", selectmode="browse",
@@ -524,6 +524,7 @@ class DartsDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Finish")
         frm = ttk.Frame(self, padding=24)
         frm.pack()
         ttk.Label(frm, text=f"{name} checkt {score} aus!", style="Title.TLabel").pack()
@@ -586,6 +587,7 @@ class StatsDialog(tk.Toplevel):
         self.transient(master)
         theme.set_window_icon(self)
 
+        theme.dialog_header(self, "Spielende", "Statistik")
         frm = ttk.Frame(self, padding=20)
         frm.pack()
         ttk.Label(frm, text=f"★  {winner.name} gewinnt!", style="Title.TLabel").pack(anchor="w")
