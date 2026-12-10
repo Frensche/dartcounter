@@ -52,6 +52,10 @@ Programm nicht sperren - dafür müsste der Desktop selbst als Kiosk konfigurier
   nach *Revanche* (gleiche Spieler und Einstellungen), *Neues Spiel* oder *Schließen*.
 - **Neues Spiel merkt sich** Anzahl der Spieler, Namen, Handicaps und Einstellungen des
   vorherigen Spiels.
+- **Startbildschirm per Tastatur:** große Schrift; `1`-`4` wählt die Spielerzahl, `↑` `↓` wechselt
+  das Feld, `←` `→` ändert Startpunkte und Legs, die Leertaste setzt Haken, `Enter` startet das
+  Spiel sofort (auch aus einem Namensfeld heraus). Im Dialog *Wer beginnt?* wirft `Enter` die
+  Münze, ein zweites `Enter` startet.
 - **Layout:** Die Oberfläche nutzt den ganzen Bildschirm; Schriften und Felder wachsen mit der
   Fenstergröße.
 - **Wer beginnt?** Vor jedem Spiel (auch bei Turnier-Matches) erscheint ein Dialog: eine

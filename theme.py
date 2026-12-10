@@ -210,3 +210,80 @@ def get_int(variable, default, lo=None, hi=None):
     if hi is not None:
         value = min(hi, value)
     return value
+
+
+# --------------------------------------------------------------------------
+# Große, tastaturfreundliche Dialog-Bausteine
+# --------------------------------------------------------------------------
+
+def ui_scale(win):
+    """Vergrößerungsfaktor für Dialogschriften: 1.0 bei 1080 Pixel Bildschirmhöhe."""
+    try:
+        return max(0.85, min(2.0, win.winfo_screenheight() / 1080))
+    except (tk.TclError, TypeError):
+        return 1.0
+
+
+def scaled_font(win, size, weight="normal"):
+    return ("", max(8, round(size * ui_scale(win))), weight)
+
+
+class ChoiceBar(tk.Frame):
+    """Auswahl als Reihe großer Felder (z. B. 1 2 3 4).
+
+    Tastatur: ← → ändert die Auswahl, ↑ ↓ springt zum vorherigen / nächsten Feld des Dialogs.
+    Der gelbe Rahmen zeigt, dass die Leiste den Tastaturfokus hat. Mit der Maus: Feld anklicken.
+    """
+
+    def __init__(self, parent, values, variable, labels=None, font=None, command=None):
+        super().__init__(parent, bg=BG, highlightthickness=4, highlightbackground=BG, highlightcolor=FOCUS,
+                         takefocus=1, padx=2, pady=2)
+        self.var = variable
+        self.command = command
+        current = variable.get()
+        pairs = list(zip(values, labels or [str(v) for v in values]))
+        if current not in values:                       # gespeicherter Wert außerhalb der Liste: ergänzen
+            pairs = sorted(pairs + [(current, str(current))], key=lambda p: p[0])
+        self.values = [v for v, _ in pairs]
+        self.chips = []
+        for value, text in pairs:
+            lbl = tk.Label(self, text=text, font=font, padx=18, pady=6, cursor="hand2")
+            lbl.pack(side="left", padx=3)
+            lbl.bind("<Button-1>", lambda e, v=value: self.select(v, focus=True))
+            self.chips.append(lbl)
+        self.bind("<Left>", lambda e: (self.step(-1), "break")[1])
+        self.bind("<Right>", lambda e: (self.step(1), "break")[1])
+        self.bind("<Up>", lambda e: (self._move_focus(-1), "break")[1])
+        self.bind("<Down>", lambda e: (self._move_focus(1), "break")[1])
+        self.bind("<Button-1>", lambda e: self.focus_set())
+        self.refresh()
+
+    def _move_focus(self, step):
+        target = self.tk_focusNext() if step > 0 else self.tk_focusPrev()
+        if target is not None:
+            target.focus_set()
+
+    def select(self, value, focus=False):
+        if value not in self.values:
+            return
+        self.var.set(value)
+        self.refresh()
+        if focus:
+            self.focus_set()
+        if self.command:
+            self.command()
+
+    def step(self, delta):
+        try:
+            idx = self.values.index(self.var.get())
+        except ValueError:
+            idx = 0
+        self.select(self.values[max(0, min(len(self.values) - 1, idx + delta))])
+
+    def refresh(self):
+        current = self.var.get()
+        for value, lbl in zip(self.values, self.chips):
+            if value == current:
+                lbl.configure(bg=RED, fg="white")
+            else:
+                lbl.configure(bg="#dfe2e6", fg=INK)

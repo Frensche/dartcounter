@@ -140,4 +140,5 @@ sudo ufw allow 8766/udp
 cd ~/dartcounter
 python3 tests/test_engine.py
 python3 tests/test_minigames.py
+python3 tests/test_gui_smoke.py
 ```
