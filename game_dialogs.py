@@ -640,3 +640,58 @@ class StatsDialog(tk.Toplevel):
     def _finish(self, result):
         self.result = result
         self.destroy()
+
+
+# --------------------------------------------------------------------------
+# Stationsnummer dieses Rechners
+# --------------------------------------------------------------------------
+
+class StationDialog(tk.Toplevel):
+    """Welche Station ist dieser Rechner? result: 'auto' | Zahl | 'off' | None (abgebrochen)."""
+
+    def __init__(self, master, cfg, detected, hostname):
+        super().__init__(master)
+        self.title("Station")
+        self.result = None
+        self.transient(master)
+        theme.set_window_icon(self)
+        F = lambda size, weight="normal": theme.scaled_font(self, size, weight)   # noqa: E731
+
+        theme.dialog_header(self, "Station", "Wird oben im Programm angezeigt und beim Turnier vorgeschlagen")
+        frm = ttk.Frame(self, padding=24)
+        frm.pack()
+        if detected:
+            info = f"PC-Name: {hostname}   ->   automatisch erkannt: Station {detected}"
+        else:
+            info = (f"PC-Name: {hostname}   ->   keine Station erkannt\n"
+                    "(Automatisch klappt mit PC-Namen wie station1 ... station6)")
+        ttk.Label(frm, text=info, font=F(13), justify="left").pack(anchor="w", pady=(0, 14))
+
+        current = cfg.get("station", "auto")
+        self.var = tk.StringVar(value=str(current))
+        values = ["auto"] + [str(n) for n in range(1, 7)] + ["off"]
+        labels = ["Automatisch"] + [str(n) for n in range(1, 7)] + ["Aus"]
+        self.bar = theme.ChoiceBar(frm, values, self.var, labels=labels, font=F(18, "bold"))
+        self.bar.pack(anchor="w")
+        ttk.Label(frm, text="← →: wählen   ·   1-6: Station direkt   ·   A: automatisch   ·   "
+                            "Enter: speichern   ·   Esc: abbrechen", style="Muted.TLabel", font=F(12)).pack(
+            anchor="w", pady=(14, 0))
+
+        btns = ttk.Frame(frm)
+        btns.pack(fill="x", pady=(16, 0))
+        ttk.Button(btns, text="Abbrechen  [Esc]", command=self.destroy).pack(side="right", padx=(8, 0))
+        ttk.Button(btns, text="Speichern  [Enter]", style="Accent.TButton", command=self._ok).pack(side="right")
+
+        theme.bind_dialog_keys(self, ok=self._ok)
+        for n in range(1, 7):
+            self.bind(f"<KeyPress-{n}>", lambda e, n=n: (self.bar.select(str(n)), "break")[1])
+        for k in ("a", "A"):
+            self.bind(f"<KeyPress-{k}>", lambda e: (self.bar.select("auto"), "break")[1])
+        theme.place_dialog(self)
+        theme.modal(self)
+        self.bar.focus_set()
+
+    def _ok(self):
+        value = self.var.get()
+        self.result = int(value) if value.isdigit() else value
+        self.destroy()

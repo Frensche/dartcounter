@@ -21,6 +21,7 @@ Benötigt:
 """
 
 import os
+import socket
 import sys
 import tkinter as tk
 import tkinter.font as tkfont
@@ -34,7 +35,8 @@ from config import DEFAULT_FKEYS, SCORE_KEYS, load_config, save_config   # save_
 from engine import (IMPOSSIBLE_TURN_SCORES, MAX_TURN_SCORE, Player, chip_kind, finish_options,
                     solve_checkout)
 from game_dialogs import (DartsDialog, MainMenuDialog, NewGameDialog, SettingsDialog, StartOrderDialog,
-                          StatsDialog)
+                          StationDialog, StatsDialog)
+from station import detect_station, station_number
 from minigame_ui import MiniGameFrame, MiniGameSetupDialog
 from minigames import GAMES, create_game
 from tournament import (DEFAULT_PORT, TOURNAMENT_PATH, Tournament, TournamentClient, TournamentError,
@@ -162,6 +164,7 @@ class DartCounterApp:
             ]),
             ("Einstellungen", [
                 ("Schnell-Scores F1-F8 bearbeiten...", "", self.open_settings),
+                ("Station (Nummer dieses PCs)...", "", self.open_station_settings),
                 ("Turnierleiter-Passwort ändern...", "", self.change_password),
                 None,
                 ("Dialoge ohne Fensterrahmen ein/aus (Test)", "", self.toggle_frameless),
@@ -234,6 +237,36 @@ class DartCounterApp:
             return
         self.root.quit()
 
+    # ---------------- Station ----------------
+
+    def station(self):
+        """Stationsnummer dieses Rechners (aus dem PC-Namen oder fest eingestellt) oder None."""
+        return station_number(self.cfg)
+
+    def _update_station_badge(self):
+        n = self.station()
+        self.root.title("Dartcounter - TSV Feichten" + (f" - Station {n}" if n else ""))
+        if n:
+            self.station_badge.configure(text=f"STATION  {n}")
+            self.station_badge.pack(side="right", padx=(0, 14))
+        else:
+            self.station_badge.pack_forget()
+
+    def open_station_settings(self):
+        try:
+            hostname = socket.gethostname()
+        except OSError:
+            hostname = "?"
+        dlg = StationDialog(self.root, self.cfg, detect_station(hostname), hostname)
+        self.root.wait_window(dlg)
+        if dlg.result is None:
+            return
+        self.cfg["station"] = dlg.result
+        config.save_config(self.cfg)
+        self._update_station_badge()
+        if self.mini:
+            self.mini.update_station_badge()
+
     def toggle_frameless(self):
         """Dialoge ohne System-Titelleiste anzeigen (nur das dunkle Kopfband mit ✕)."""
         theme.FRAMELESS = not theme.FRAMELESS
@@ -270,6 +303,8 @@ class DartCounterApp:
         if logo:
             ttk.Label(header, image=logo).pack(side="left", padx=(0, 14))
         ttk.Button(header, text="☰  Menü  [Esc]", command=self.open_main_menu).pack(side="right")
+        self.station_badge = tk.Label(header, text="", font=theme.scaled_font(self.root, 22, "bold"),
+                                      bg=theme.BAR_BG, fg="white", padx=24, pady=6)
         titles = ttk.Frame(header)
         titles.pack(side="left")
         ttk.Label(titles, text="TSV Feichten - Dartcounter", style="Title.TLabel").pack(anchor="w")
@@ -319,6 +354,7 @@ class DartCounterApp:
         self.tourn_bar.grid_remove()
 
         self._update_mode_ui()
+        self._update_station_badge()
         self._bind_keys()
 
     def _bind_keys(self):
@@ -922,7 +958,10 @@ class DartCounterApp:
         if self.station_panel and self.station_panel.winfo_exists():
             self.show_station_panel()
             return
-        dlg = tournament_ui.ConnectDialog(self.root, self.cfg)
+        cfg = dict(self.cfg)
+        if self.station():
+            cfg["tournament_station"] = self.station()      # diese Station ist bekannt -> vorschlagen
+        dlg = tournament_ui.ConnectDialog(self.root, cfg)
         self.root.wait_window(dlg)
         if not dlg.result:
             return

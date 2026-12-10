@@ -171,6 +171,9 @@ class MiniGameFrame(tk.Frame):
             tk.Label(header, image=logo, bg=theme.BG).pack(side="left", padx=(0, 14))
         tk.Label(header, text=f"Minispiel:  {game.title}", font=f["name"], bg=theme.BG, fg=theme.INK).pack(side="left")
         ttk.Button(header, text="☰  Menü  [Esc]", command=self.open_menu).pack(side="right")
+        self.station_badge = tk.Label(header, text="", font=theme.scaled_font(self, 22, "bold"), bg=theme.BAR_BG,
+                                      fg="white", padx=24, pady=6)
+        self.update_station_badge()
 
         # Hauptbereich: links Anzeige, rechts (nur bei Eingabe-Pad, z. B. Cricket) die Tasten
         self.body = tk.Frame(self, bg=theme.BG)
@@ -204,6 +207,14 @@ class MiniGameFrame(tk.Frame):
         self.render()
         if self.entry:
             self.entry.focus_set()
+
+    def update_station_badge(self):
+        n = self.app.station()
+        if n:
+            self.station_badge.configure(text=f"STATION  {n}")
+            self.station_badge.pack(side="right", padx=(0, 14))
+        else:
+            self.station_badge.pack_forget()
 
     # ---------------- Aufbau (einmalig) ----------------
 

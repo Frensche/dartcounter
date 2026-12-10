@@ -62,6 +62,12 @@ Programm nicht sperren - dafür müsste der Desktop selbst als Kiosk konfigurier
   dunklem Kopfband (Logo, Titel, rote Linie). Die Titelleiste über den Dialogen zeichnet das
   Betriebssystem; unter *Einstellungen → Dialoge ohne Fensterrahmen* lässt sie sich zum
   Ausprobieren ausblenden (Schließen dann mit `Esc` oder dem ✕ im Kopfband).
+  Dunkle System-Titelleisten (labwc, Raspberry Pi OS): einmal `./setup/titelleiste-dunkel.sh`
+  ausführen (rückgängig mit `./setup/titelleiste-dunkel.sh --zurueck`).
+- **Stationsanzeige:** Oben rechts steht groß `STATION 3`. Die Nummer wird automatisch aus dem
+  PC-Namen erkannt (`station1` ... `station6`, auch `Station-3` o. ä.). Unter *Einstellungen →
+  Station* lässt sie sich fest einstellen oder ausblenden (dauerhaft gespeichert). Beim Verbinden
+  mit einem Turnier wird diese Nummer automatisch als Station vorgeschlagen.
 - **Wer beginnt?** Vor jedem Spiel (auch bei Turnier-Matches) erscheint ein Dialog: eine
   virtuelle **Münze** kann geworfen werden (mit Animation, beliebig oft wiederholbar), oder
   die Spieler **bullen aus** und der Gewinner wird von Hand ausgewählt. Wer beginnt, lässt

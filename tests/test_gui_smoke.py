@@ -265,6 +265,45 @@ def test_menubar_and_password():
     assert app.cfg["last_minigame"] == "cricket"
 
 
+def test_station():
+    from station import detect_station
+    assert detect_station("station3") == 3 and detect_station("Station-6") == 6 and detect_station("pi") is None
+    app = make_app()
+    app.cfg["station"] = 4
+    app._update_station_badge()
+    assert app.station_badge.cget("text") == "STATION  4"
+    app.cfg["station"] = "off"
+    app._update_station_badge()
+    assert app.station() is None
+    # Einstellung über den Dialog: Station 2 fest
+    d = gd.StationDialog(W.root, {"station": "auto"}, None, "pc")
+    d.bar.select("2")
+    d._ok()
+    assert d.result == 2
+    d = gd.StationDialog(W.root, {"station": 5}, 3, "station3")
+    assert d.var.get() == "5"
+    d.bar.select("auto")
+    d._ok()
+    assert d.result == "auto"
+    dc.StationDialog = fixed(6)
+    app.open_station_settings()
+    assert app.cfg["station"] == 6 and app.station_badge.cget("text") == "STATION  6"
+    # Turnier: Stationsnummer wird im Verbindungsdialog vorgeschlagen
+    seen = {}
+
+    class Conn(Fixed):
+        def __init__(self, master, cfg):
+            seen["station"] = cfg.get("tournament_station")
+    ui.ConnectDialog = Conn
+    app.connect_station()
+    assert seen["station"] == 6
+    # Minispiel zeigt die Station ebenfalls
+    dc.MiniGameSetupDialog = fixed({"key": "highscore", "names": ["A", "B"], "options": {}})
+    app.open_minigames()
+    assert app.mini.station_badge.cget("text") == "STATION  6"
+    app.leave_minigame()
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

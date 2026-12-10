@@ -120,6 +120,20 @@ sudo ufw allow 8765/tcp
 sudo ufw allow 8766/udp
 ```
 
+## 8b. Stations-PCs einrichten
+
+PC-Name auf `station1` ... `station6` setzen - dann erkennt der Dartcounter die Station selbst:
+
+```bash
+sudo hostnamectl set-hostname station3
+```
+
+Dunkle Fenster-Titelleisten (labwc):
+
+```bash
+cd ~/dartcounter && ./setup/titelleiste-dunkel.sh
+```
+
 ## 9. Im Programm
 
 | Taste | Wirkung |
